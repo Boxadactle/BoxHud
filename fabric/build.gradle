@@ -10,7 +10,7 @@ dependencies {
     implementation ("dev.boxadactle:Boxlib-fabric:${boxlib_version}") { transitive = false }
 
     // coordinates display
-    implementation "maven.modrinth:3mW8PdUo:$cd_fabric_modrinth_id"
+    implementation "dev.boxadactle.coordinatesdisplay:CoordinatesDisplay-fabric:$coordinates_display_version"
 
     implementation("com.terraformersmc:modmenu:${rootProject.modmenu_version}") {
         transitive = false

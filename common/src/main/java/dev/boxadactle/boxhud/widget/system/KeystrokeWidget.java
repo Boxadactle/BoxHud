@@ -1,6 +1,7 @@
 package dev.boxadactle.boxhud.widget.system;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.boxadactle.boxhud.Boxhud;
 import dev.boxadactle.boxhud.HudWidget;
 import dev.boxadactle.boxhud.PositionModifiers;
 import dev.boxadactle.boxhud.WidgetEntry;
@@ -77,7 +78,7 @@ public class KeystrokeWidget implements Widgets.System, HudWidget {
             @Override
             public void render(GuiGraphicsExtractor guiGraphics, int i, int i1) {
                 int color;
-                if (jump.getValue() != -1 && InputConstants.isKeyDown(ClientUtils.getClient().getWindow(), jump.getValue())) {
+                if (jump.getValue() != -1 && InputConstants.isKeyDown(jump.getValue())) {
                     color = downColor;
                 } else {
                     color = upColor;
@@ -199,7 +200,7 @@ public class KeystrokeWidget implements Widgets.System, HudWidget {
 
             boolean bl = key.getValue() != -1 && (isMouse ?
                     ModUtil.isMouseDown(key.getValue()) :
-                    InputConstants.isKeyDown(ClientUtils.getClient().getWindow(), key.getValue()));
+                    InputConstants.isKeyDown(key.getValue()));
 
             int color;
             if (key.getValue() != -1 && bl) {

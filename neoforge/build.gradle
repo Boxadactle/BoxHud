@@ -43,7 +43,7 @@ dependencies {
     implementation "dev.boxadactle:Boxlib-neoforge:$boxlib_version"
 
     // coordinates display
-    compileOnly "maven.modrinth:3mW8PdUo:$cd_neo_modrinth_id"
+    compileOnly "dev.boxadactle.coordinatesdisplay:CoordinatesDisplay-neoforge:$coordinates_display_version"
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }

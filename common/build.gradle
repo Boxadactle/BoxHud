@@ -21,7 +21,7 @@ dependencies {
     compileOnly "dev.boxadactle:Boxlib-common:${boxlib_version}"
 
     // coordinates display
-    compileOnly "maven.modrinth:3mW8PdUo:$cd_neo_modrinth_id"
+    compileOnly "dev.boxadactle.coordinatesdisplay:CoordinatesDisplay-common:$coordinates_display_version"
 }
 
 configurations {

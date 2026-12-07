@@ -34,7 +34,8 @@ public class CoordinatesDisplayWrapper {
         } else {
             if (tempPos == null) {
                 net.minecraft.world.phys.Vec3 position = new net.minecraft.world.phys.Vec3(392, 64, 5743);
-                BlockPos b = new BlockPos(dev.boxadactle.coordinatesdisplay.ModUtil.doubleVecToIntVec(position));
+                net.minecraft.core.Vec3i i = dev.boxadactle.coordinatesdisplay.ModUtil.doubleVecToIntVec(position);
+                BlockPos b = new BlockPos(i.getX(), i.getY(), i.getZ());
                 ChunkPos chunkPos = ChunkPos.containing(b);
                 float cameraYaw = 210.3f;
                 float cameraPitch  = -12.5f;

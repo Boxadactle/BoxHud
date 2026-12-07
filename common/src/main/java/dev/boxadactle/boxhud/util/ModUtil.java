@@ -37,8 +37,8 @@ public class ModUtil {
 
     public static boolean isMouseDown(int button) {
         return switch (button) {
-            case 0 -> ClientUtils.getClient().mouseHandler.isLeftPressed();
-            case 1 -> ClientUtils.getClient().mouseHandler.isRightPressed();
+            case 1 -> ClientUtils.getClient().mouseHandler.isLeftPressed();
+            case 3 -> ClientUtils.getClient().mouseHandler.isRightPressed();
             case 2 -> ClientUtils.getClient().mouseHandler.isMiddlePressed();
             default -> false;
         };

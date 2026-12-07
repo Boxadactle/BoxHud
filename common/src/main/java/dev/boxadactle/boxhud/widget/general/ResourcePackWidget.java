@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -29,7 +30,9 @@ import net.minecraft.util.Util;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public class ResourcePackWidget implements Widgets.General {
 
@@ -47,31 +50,30 @@ public class ResourcePackWidget implements Widgets.General {
             return packIcons.get(resourcepack.getId());
         }
 
-        Identifier unknownPackIcon = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
-        try (PackResources packresources = resourcepack.open()) {
-            IoSupplier<InputStream> iosupplier = packresources.getRootResource("pack.png");
-            if (iosupplier == null) {
-                Boxhud.LOGGER.warn("Resource pack " + resourcepack.getId() + " does not have a pack.png");
-                packIcons.put(resourcepack.getId(), unknownPackIcon);
-                return unknownPackIcon;
+        try {
+            Identifier var9;
+            try (PackMetadataResources packResources = resourcepack.openMetadata()) {
+                IoSupplier<InputStream> resource = packResources.getRootResource("pack.png");
+                if (resource == null) {
+                    return Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
+                }
+
+                String id = resourcepack.getId();
+                String var10000 = Util.sanitizeName(id, Identifier::validPathChar);
+                Identifier location = Identifier.withDefaultNamespace("pack/" + var10000 + "/" + Hashing.sha1().hashUnencodedChars(id) + "/icon");
+
+                try (InputStream stream = resource.get()) {
+                    NativeImage iconImage = NativeImage.read(stream);
+                    Objects.requireNonNull(location);
+                    ClientUtils.getClient().getTextureManager().register(location, new DynamicTexture(location::toString, iconImage));
+                    var9 = location;
+                }
             }
 
-            String s = resourcepack.getId();
-            String var10003 = Util.sanitizeName(s, Identifier::validPathChar);
-            Identifier resourcelocation = Identifier.withDefaultNamespace("pack/" + var10003 + "/" + Hashing.sha256().hashUnencodedChars(s) + "/icon");
-
-            try (InputStream inputstream = iosupplier.get()) {
-                NativeImage nativeimage = NativeImage.read(inputstream);
-                ClientUtils.getClient().getTextureManager().register(resourcelocation, new DynamicTexture(resourcelocation::toString, nativeimage));
-                packIcons.put(resourcepack.getId(), resourcelocation);
-                return resourcelocation;
-            }
+            return var9;
         } catch (Exception e) {
-            Boxhud.LOGGER.warn("Failed to open resource pack: " + resourcepack.getId(), e);
-            Boxhud.LOGGER.printStackTrace(e);
-
-            packIcons.put(resourcepack.getId(), unknownPackIcon);
-            return unknownPackIcon;
+            Boxhud.LOGGER.warn("Failed to load icon from pack {}", resourcepack.getId(), e);
+            return Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
         }
     }
 

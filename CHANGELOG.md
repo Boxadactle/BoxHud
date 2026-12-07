@@ -1,4 +1,3 @@
 ## Changelog
-- Updated to 26.2
-- Added day count to time widget
-- Fixed a crash with the Resource Pack widget
+- Updated to 26.3
+- Added support for Vulkan rendering
