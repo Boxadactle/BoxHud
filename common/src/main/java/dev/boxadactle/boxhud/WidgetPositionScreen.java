@@ -7,6 +7,7 @@ import dev.boxadactle.boxlib.math.geometry.Rect;
 import dev.boxadactle.boxlib.math.geometry.Vec2;
 import dev.boxadactle.boxlib.math.mathutils.Clamps;
 import dev.boxadactle.boxlib.util.ClientUtils;
+import dev.boxadactle.boxlib.util.MouseUtils;
 import dev.boxadactle.boxlib.util.RenderUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -51,11 +52,11 @@ public class WidgetPositionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawSquare(guiGraphics, 0, 0, width, height, 0x901b1c1c);
-        super.extractRenderState(guiGraphics, i, j, f);
+        super.extractRenderState(guiGraphics);
         RenderUtils.drawTextCentered(guiGraphics, Component.translatable("boxhud.gui.widgetconfig.doubleClick"), width / 2, 5);
-        widgets.forEach(widget -> widget.render(guiGraphics, i, j));
+        widgets.forEach(widget -> widget.render(guiGraphics, MouseUtils.getMousePos()));
     }
 
     @Override
@@ -223,11 +224,14 @@ public class WidgetPositionScreen extends Screen {
             );
         }
 
-        public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-            if (!clickBl && bounds.containsPoint(new Vec2<>(mouseX, mouseY))) {
-                if (calcScaleButton().containsPoint(new Vec2<>(mouseX, mouseY))) guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
+        public void render(GuiGraphicsExtractor guiGraphics, Vec2<Integer> mousePos) {
+            if (!clickBl && bounds.containsPoint(mousePos)) {
+                if (calcScaleButton().containsPoint(mousePos)) guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
                 else guiGraphics.requestCursor(CursorTypes.CROSSHAIR);
             }
+
+            int mouseX = mousePos.x;
+            int mouseY = mousePos.y;
 
             Vec2<Integer> mouse = new Vec2<>(Math.round(mouseX / entry.scale), Math.round(mouseY / entry.scale));
             boolean bl = bounds.containsPoint(mouse);

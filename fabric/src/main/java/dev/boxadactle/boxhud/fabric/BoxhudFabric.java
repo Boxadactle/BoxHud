@@ -20,17 +20,17 @@ public final class BoxhudFabric implements ClientModInitializer {
             Bindings.check();
         });
 
-        ModUtil.packExclusionFilter = (pack) -> {
-            if (pack.getId().equalsIgnoreCase("fabric")) {
-                return true;
-            }
-
-            ComponentContents titleContents = pack.getTitle().getContents();
-            return titleContents instanceof TranslatableContents translatableContents
-                    && translatableContents.getKey().contains("fabricMod");
-        };
+//        ModUtil.packExclusionFilter = (pack) -> {
+//            if (pack.getId().equalsIgnoreCase("fabric")) {
+//                return true;
+//            }
+//
+//            ComponentContents titleContents = pack.getTitle().getContents();
+//            return titleContents instanceof TranslatableContents translatableContents
+//                    && translatableContents.getKey().contains("fabricMod");
+//        };
         Bindings.register(KeyMappingHelper::registerKeyMapping);
 
-        ModUtil.hotbarRenderer = (gui, graphics, delta) -> ((GuiInvoker) gui.hud).invokeRenderHotbar(graphics, delta);
+//        (gui, graphics, delta) -> ((GuiInvoker) gui.hud).invokeRenderHotbar(graphics, delta);
     }
 }

@@ -19,7 +19,7 @@ import dev.boxadactle.boxlib.util.ClientUtils;
 import dev.boxadactle.boxlib.util.GuiUtils;
 import dev.boxadactle.boxlib.util.WorldUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,7 +38,7 @@ public class CrosshairWidget implements VanillaWidget {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, int x, int y) {
-        renderPositioned(graphics, x, y, () -> ((GuiInvoker) ClientUtils.getClient().gui.hud).invokeRenderCrosshair(graphics, getDummyTracker()));
+        renderPositioned(graphics, x, y, () -> ((GuiInvoker) ClientUtils.getClient().gui.hud).invokeRenderCrosshair(graphics));
     }
 
     @Override
@@ -93,9 +93,9 @@ public class CrosshairWidget implements VanillaWidget {
 
     public void renderCrosshair(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (crosshairType == CrosshairType.DEFAULT) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("hud/crosshair"), x, y, 15, 15, applyAlpha(getColor()));
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("hud/crosshair"), x, y, 15, 15, applyAlpha(getColor()));
         } else {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, crosshairType.texture, x, y, 0, 0, 15, 15, 15, 15, applyAlpha(getColor()));
+            guiGraphics.blit(GuiPipeline.TEXTURED, crosshairType.texture, x, y, 0, 0, 15, 15, 15, 15, applyAlpha(getColor()));
         }
     }
 

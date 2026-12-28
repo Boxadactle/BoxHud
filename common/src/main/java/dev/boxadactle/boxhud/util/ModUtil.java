@@ -1,9 +1,11 @@
 package dev.boxadactle.boxhud.util;
 
+import dev.architectury.injectables.annotations.ExpectPlatform;
 import dev.boxadactle.boxlib.math.geometry.Dimension;
 import dev.boxadactle.boxlib.math.geometry.Vec2;
 import dev.boxadactle.boxlib.math.geometry.Vec3;
 import dev.boxadactle.boxlib.util.ClientUtils;
+import dev.boxadactle.boxlib.util.MouseUtils;
 import dev.boxadactle.boxlib.util.WorldUtils;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
@@ -35,14 +37,14 @@ public class ModUtil {
         );
     }
 
-    public static boolean isMouseDown(int button) {
-        return switch (button) {
-            case 1 -> ClientUtils.getClient().mouseHandler.isLeftPressed();
-            case 3 -> ClientUtils.getClient().mouseHandler.isRightPressed();
-            case 2 -> ClientUtils.getClient().mouseHandler.isMiddlePressed();
-            default -> false;
-        };
-    }
+//    public static boolean isMouseDown(int button) {
+//        return switch (button) {
+//            case 1 -> MouseUtils.isMouseDown();
+//            case 3 -> ClientUtils.getClient().mouseHandler.isRightPressed();
+//            case 2 -> ClientUtils.getClient().mouseHandler.isMiddlePressed();
+//            default -> false;
+//        };
+//    }
 
     public static String getDirectionFromYaw(double degrees) {
         String direction;
@@ -83,33 +85,13 @@ public class ModUtil {
         return String.format("%02d:%02d", hour, minute);
     }
 
-    @FunctionalInterface
-    public interface PackExclusionFilter {
-        boolean shouldExcludePack(Pack pack);
-    }
-
-    public static PackExclusionFilter packExclusionFilter;
-
+    @ExpectPlatform
     public static boolean shouldExcludePack(Pack pack) {
-        if (packExclusionFilter != null) {
-            return packExclusionFilter.shouldExcludePack(pack);
-        } else {
-            return false;
-        }
+        throw new UnsupportedOperationException("Pack exclusion logic is not implemented.");
     }
 
-    @FunctionalInterface
-    public interface HotbarRenderer {
-        void renderHotbar(Gui gui, GuiGraphicsExtractor graphics, DeltaTracker delta);
-    }
-
-    public static HotbarRenderer hotbarRenderer;
-
-    public static void renderHotbar(Gui gui, GuiGraphicsExtractor graphics, DeltaTracker tracker) {
-        if (hotbarRenderer != null) {
-            hotbarRenderer.renderHotbar(gui, graphics, tracker);
-        } else {
-            throw new UnsupportedOperationException("Hotbar rendering is not implemented.");
-        }
+    @ExpectPlatform
+    public static void renderHotbar(Gui gui, GuiGraphicsExtractor graphics) {
+        throw new UnsupportedOperationException("Hotbar rendering is not implemented.");
     }
 }

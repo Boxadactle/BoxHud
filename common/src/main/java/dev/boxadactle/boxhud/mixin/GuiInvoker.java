@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(Hud.class)
 public interface GuiInvoker {
     @Invoker("extractCrosshair")
-    void invokeRenderCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+    void invokeRenderCrosshair(GuiGraphicsExtractor graphics);
 
     @Invoker("extractOverlayMessage")
-    void invokeRenderOverlayMessage(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker);
+    void invokeRenderOverlayMessage(GuiGraphicsExtractor guiGraphics);
 
     @Invoker("extractScoreboardSidebar")
-    void invokeRenderScoreboardSidebar(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker);
+    void invokeRenderScoreboardSidebar(GuiGraphicsExtractor guiGraphics);
 
     @Invoker("displayScoreboardSidebar")
     void invokeDrawScoreboardSidebar(GuiGraphicsExtractor guiGraphics, Objective objective);

@@ -10,6 +10,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(Hud.class)
 public interface GuiInvoker {
     @Invoker("extractHotbarAndDecorations")
-    void invokeRenderHotbar(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker);
+    void invokeRenderHotbar(GuiGraphicsExtractor guiGraphics);
 
 }

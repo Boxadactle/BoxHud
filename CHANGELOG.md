@@ -1,3 +1,3 @@
-## Changelog
-- Updated to 26.3
-- Added support for Vulkan rendering
+# Changelog
+- Update to 26.4.1
+- Change building architecture

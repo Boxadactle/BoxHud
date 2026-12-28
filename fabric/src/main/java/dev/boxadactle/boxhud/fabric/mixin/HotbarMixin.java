@@ -16,7 +16,7 @@ public abstract class HotbarMixin {
             method = "extractHotbarAndDecorations",
             at = @At("HEAD")
     )
-    public void startTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void startTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(-guiGraphics.guiWidth() / 2.0F + 91.0F, -guiGraphics.guiHeight() + 60);
     }
@@ -25,7 +25,7 @@ public abstract class HotbarMixin {
             method = "extractHotbarAndDecorations",
             at = @At("RETURN")
     )
-    public void endTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void endTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         guiGraphics.pose().popMatrix();
     }
 }

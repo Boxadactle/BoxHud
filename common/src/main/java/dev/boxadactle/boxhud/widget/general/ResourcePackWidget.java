@@ -17,11 +17,11 @@ import dev.boxadactle.boxlib.layouts.layout.PaddingLayout;
 import dev.boxadactle.boxlib.layouts.layout.RowLayout;
 import dev.boxadactle.boxlib.util.ClientUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackMetadataResources;
-import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 public class ResourcePackWidget implements Widgets.General {
 
@@ -40,40 +39,46 @@ public class ResourcePackWidget implements Widgets.General {
 
     public int textPadding = 4;
 
+    private static final Identifier DEFAULT_ICON = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
+
     @Override
     public String getNameKey() {
         return "resourcepack";
     }
 
-    private Identifier getPackIcon(Pack resourcepack) {
-        if (packIcons.containsKey(resourcepack.getId())) {
-            return packIcons.get(resourcepack.getId());
+    private Identifier getPackIcon(Pack pack) {
+        if (packIcons.containsKey(pack.getId())) {
+            return packIcons.get(pack.getId());
         }
 
         try {
-            Identifier var9;
-            try (PackMetadataResources packResources = resourcepack.openMetadata()) {
+            var textureManager = ClientUtils.getClient().getTextureManager();
+            Identifier var10;
+            try (PackMetadataResources packResources = pack.openMetadata()) {
                 IoSupplier<InputStream> resource = packResources.getRootResource("pack.png");
                 if (resource == null) {
-                    return Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
+                    return DEFAULT_ICON;
                 }
 
-                String id = resourcepack.getId();
+                String id = pack.getId();
                 String var10000 = Util.sanitizeName(id, Identifier::validPathChar);
-                Identifier location = Identifier.withDefaultNamespace("pack/" + var10000 + "/" + Hashing.sha1().hashUnencodedChars(id) + "/icon");
+                Identifier location = Identifier.withDefaultNamespace("pack/" + var10000 + "/" + Hashing.sha256().hashUnencodedChars(id) + "/icon");
 
-                try (InputStream stream = resource.get()) {
-                    NativeImage iconImage = NativeImage.read(stream);
+                try (
+                        InputStream stream = resource.get();
+                        NativeImage iconImage = NativeImage.read(stream);
+                ) {
                     Objects.requireNonNull(location);
-                    ClientUtils.getClient().getTextureManager().register(location, new DynamicTexture(location::toString, iconImage));
-                    var9 = location;
+                    TextureResources texture = TextureResources.from2dImage(location::toString, iconImage);
+                    textureManager.registerProvider(location, new ExternalTextureProvider(texture));
+                    var10 = location;
                 }
             }
 
-            return var9;
+            return var10;
         } catch (Exception e) {
-            Boxhud.LOGGER.warn("Failed to load icon from pack {}", resourcepack.getId(), e);
-            return Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
+            Boxhud.LOGGER.warn("Failed to load icon from pack {}", pack.getId(), e);
+            return DEFAULT_ICON;
         }
     }
 
@@ -105,7 +110,7 @@ public class ResourcePackWidget implements Widgets.General {
 
                 @Override
                 public void render(GuiGraphicsExtractor guiGraphics, int i, int i1) {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getPackIcon(pack), i, i1, 0.0F, 0.0F, 16, 16, 16, 16);
+                    guiGraphics.blit(GuiPipeline.TEXTURED, getPackIcon(pack), i, i1, 0.0F, 0.0F, 16, 16, 16, 16);
                 }
             });
 

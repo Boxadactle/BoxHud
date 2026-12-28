@@ -8,9 +8,9 @@ import dev.boxadactle.boxlib.math.geometry.Vec2;
 import dev.boxadactle.boxlib.util.GuiUtils;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -25,7 +25,7 @@ public interface HudWidget {
     String getNameKey();
 
     static void renderFakeItemFlat(GuiGraphicsExtractor graphics, String item, int x, int y) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/item/" + item + ".png"), x, y, 0.0f, 0.0f, 15, 15, 16, 16);
+        graphics.blit(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("textures/item/" + item + ".png"), x, y, 0.0f, 0.0f, 15, 15, 16, 16);
     }
 
     default void renderFakeFlatItem(GuiGraphicsExtractor graphics, String item, int x, int y) {
@@ -145,22 +145,6 @@ public interface HudWidget {
             this.screen = screen;
             addCustomConfigEntries((WidgetEntry<T>) entry, consumer);
         }
-    }
-
-    default DeltaTracker getDummyTracker() {
-        return new DeltaTracker() {
-            public float getGameTimeDeltaTicks() {
-                return 0.0F;
-            }
-
-            public float getGameTimeDeltaPartialTick(boolean runsNormally) {
-                return 0.0F;
-            }
-
-            public float getRealtimeDeltaTicks() {
-                return 0.0F;
-            }
-        };
     }
 
     enum HudCategory {

@@ -143,7 +143,7 @@ public class WidgetListScreen extends BOptionScreen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor p_93523_, int i, int i1, boolean b, float v) {
+        public void extractContent(GuiGraphicsExtractor p_93523_, boolean bl) {
             p_93523_.pose().pushMatrix();
             p_93523_.pose().scale(2.0F, 2.0F);
             p_93523_.centeredText(GuiUtils.getTextRenderer(), title, WidgetListScreen.this.width / 4, getY() / 2 + getContentHeight() / 4, GuiUtils.WHITE);
@@ -218,7 +218,7 @@ public class WidgetListScreen extends BOptionScreen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor p_93523_, int i, int i1, boolean b, float v) {
+        public void extractContent(GuiGraphicsExtractor p_93523_, boolean bl) {
             RenderUtils.drawSquare(p_93523_, getX(), getY(), getWidth(), getContentHeight(), 0x601f1f1f);
 
             int color = 0xFF1f1f1f;
@@ -231,17 +231,17 @@ public class WidgetListScreen extends BOptionScreen {
 
             title.setX(getX() + 113);
             title.setY(getContentHeight() / 2 - title.getHeight() / 2 + getY());
-            title.extractRenderState(p_93523_, i, i1, v);
+            title.extractRenderState(p_93523_);
 
             enabled.setX(getWidth() / 5 * 3 - 7 + getX());
             enabled.setY(getContentHeight() / 2 - 10 + getY());
             enabled.setWidth(getWidth() / 5 + 6);
-            enabled.extractRenderState(p_93523_, i, i1, v);
+            enabled.extractRenderState(p_93523_);
 
             settings.setX(getWidth() / 5 * 4 + 2 + getX());
             settings.setY(getContentHeight() / 2 - 10 + getY());
             settings.setWidth(getWidth() / 5 - 4);
-            settings.extractRenderState(p_93523_, i, i1, v);
+            settings.extractRenderState(p_93523_);
         }
     }
 }

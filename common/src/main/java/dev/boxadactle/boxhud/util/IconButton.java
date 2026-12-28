@@ -1,8 +1,8 @@
 package dev.boxadactle.boxhud.util;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -21,10 +21,10 @@ public class IconButton extends Button.Plain {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
         int i = this.getX() + this.getWidth() / 2 - this.spriteWidth / 2;
         int j = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.sprite, i, j, 0, 0, this.spriteWidth, this.spriteHeight, spriteWidth, spriteHeight);
+        guiGraphics.blit(GuiPipeline.TEXTURED, this.sprite, i, j, 0, 0, this.spriteWidth, this.spriteHeight, spriteWidth, spriteHeight);
     }
 }

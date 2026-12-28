@@ -1,36 +1,115 @@
 plugins {
-    // see https://fabricmc.net/develop/ for new versions
-    id 'net.fabricmc.fabric-loom' version '1.15-SNAPSHOT' apply false
-    // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
-    id 'net.neoforged.moddev' version '2.0.148' apply false
-
+    // This version of Minecraft is not obfuscated, so Loom is set up without remapping.
+    id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.5-SNAPSHOT'
+    id 'com.gradleup.shadow' version '9.4.3' apply false
     id "me.modmuss50.mod-publish-plugin" version "2.2.1"
-    id "com.github.breadmoirai.github-release" version "2.5.2"
+}
+
+architectury {
+    minecraft = minecraft_version
+}
+
+allprojects {
+    group = maven_group
+    version = mod_version
 }
 
 subprojects {
-    apply plugin: 'java'
-    apply plugin: 'idea'
-    apply plugin: 'java-library'
+    apply plugin: 'dev.architectury.loom-no-remap'
+    apply plugin: 'architectury-plugin'
+    apply plugin: 'maven-publish'
+    apply plugin: 'me.modmuss50.mod-publish-plugin'
+
+    base {
+        // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
+        archivesName = "$rootProject.archives_name-$project.name"
+    }
 
     repositories {
-        mavenCentral()
-        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
-        maven { url "https://repo.lucko.me/" }
-        maven { url "https://jitpack.io" }
         maven { url = "https://maven.terraformersmc.com/releases/" }
         maven { url = "https://maven.boxadactle.dev/releases" }
         maven { url = "https://maven.boxadactle.dev/snapshots" }
-        maven { url = "https://api.modrinth.com/maven" }
     }
 
-    configurations.all {
-        resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
+    dependencies {
+        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
+    }
+
+    processResources {
+        var expandProps = [
+                'version'                      : version,
+                'group'                        : project.group, //Else we target the task's group.
+                'minecraft_version'            : minecraft_version,
+                'minecraft_version_range'      : minecraft_version_range,
+                'minecraft_version_range_fabric': minecraft_version_range_fabric,
+                'fabric_version'               : fabric_api_version,
+                'fabric_loader_version'        : fabric_loader_version,
+                'mod_name'                     : mod_name,
+                'mod_author'                   : mod_author,
+                'mod_id'                       : mod_id,
+                'license'                      : license,
+                'description'                  : project.description,
+                'neoforge_version'             : neoforge_version,
+                'neoforge_loader_version_range': neoforge_loader_version_range,
+                'credits'                      : credits,
+                'java_version'                 : java_version,
+                'boxlib_version_range'         : boxlib_version_range,
+                'boxlib_version_range_fabric'  : boxlib_version_range_fabric,
+                'cd_version_range'              : coordinates_display_version_range,
+                'cd_version_range_fabric'       : coordinates_display_version_range_fabric,
+        ]
+
+        var jsonExpandProps = expandProps.collectEntries {
+            key, value -> [(key): value instanceof String ? value.replace("\n", "\\\\n") : value]
+        }
+
+        filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+            expand expandProps
+        }
+
+        filesMatching(['pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {
+            expand jsonExpandProps
+        }
+
+        inputs.properties(expandProps)
+    }
+
+    java {
+        // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+        // if it is present.
+        // If you remove this line, sources will not be generated.
+        withSourcesJar()
+
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        it.options.release = 25
+    }
+
+    // Configure Maven publishing.
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                artifactId = base.archivesName.get()
+                from components.java
+            }
+        }
+
+        // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+        repositories {
+            // Add repositories to publish to here.
+            // Notice: This block does NOT have the same function as the block in the top level.
+            // The repositories here will be used for publishing your artifact, not for
+            // retrieving dependencies.
+        }
     }
 }
 
 publishMods {
-    changelog = new File(rootProject.rootDir, project.changelog_file).text
+    changelog = new File(rootProject.rootDir, changelog_file).text
     type = STABLE
 
     def cfOptions = curseforgeOptions {
@@ -46,15 +125,14 @@ publishMods {
         accessToken = System.getenv("MODRINTH_TOKEN")
         projectId = project.project_id_modrinth
         minecraftVersions.addAll(project.game_versions.split(","))
+        environment = CLIENT_ONLY
     }
 
     curseforge("curseforgeFabric") {
         from cfOptions
         file project(":fabric")
         modLoaders.addAll("fabric", "quilt")
-        requires {
-            slug = "fabric-api"
-        }
+        requires('fabric-api')
 
         displayName = "[Fabric ${project.minecraft_version}] v${project.version}"
     }
@@ -70,9 +148,7 @@ publishMods {
         from mrOptions
         file project(":fabric")
         modLoaders.addAll("fabric", "quilt")
-        requires {
-            slug = "fabric-api"
-        }
+        requires('fabric-api')
         displayName = "[Fabric ${project.minecraft_version}] v${project.version}"
     }
 
@@ -82,28 +158,14 @@ publishMods {
         modLoaders.add("neoforge")
         displayName = "[Neoforge ${project.minecraft_version}] v${project.version}"
     }
-}
 
-githubRelease {
-    owner = "Boxadactle"
-    repo = "BoxHud"
-    tagName = "$project.version"
-    targetCommitish = "dev"
-    releaseName = "${mod_name} $project.version"
-    generateReleaseNotes = true
-    body = """${mod_name} $project.version for Minecraft $minecraft_version
+    github {
+        accessToken.set(System.getenv("GITHUB_TOKEN"))
+        repository.set("Boxadactle/BoxHud")
+        commitish.set("dev")
 
-${new File(rootProject.rootDir, project.changelog_file).text}
-"""
-    authorization = "Token ${System.getenv("GITHUB_TOKEN")}"
+        displayName = "BoxHud v${project.version} for Minecraft $minecraft_version"
 
-    var files = []
-    for (String platform : project.enabled_platforms.split(',')) {
-        files += fileTree("$platform/build/libs") {
-            include "*$project.version*"
-        }
+        allowEmptyFiles = true
     }
-    releaseAssets = files
-
-//    dryRun = true
 }

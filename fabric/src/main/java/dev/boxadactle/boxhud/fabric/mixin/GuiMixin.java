@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,45 +21,32 @@ public abstract class GuiMixin {
 
     @Shadow @Final private Minecraft minecraft;
 
-    @Shadow
-    protected abstract void extractCameraOverlays(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractSleepOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractDemoOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractTitle(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractChat(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractTabList(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractSubtitleOverlay(GuiGraphicsExtractor graphics, boolean deferRendering);
+    @Shadow protected abstract void extractCameraOverlays(GuiGraphicsExtractor graphics);
+    @Shadow protected abstract void extractSleepOverlay(GuiGraphicsExtractor graphics);
+    @Shadow protected abstract void extractDemoOverlay(GuiGraphicsExtractor graphics);
+    @Shadow protected abstract void extractTitle(GuiGraphicsExtractor graphics);
+    @Shadow protected abstract void extractChat(GuiGraphicsExtractor graphics);
+    @Final @Shadow private PlayerTabOverlay tabList;
+    @Shadow protected abstract void extractSubtitleOverlay(GuiGraphicsExtractor graphics, boolean deferRendering);
 
     @Inject(
             method = "extractRenderState",
             at = @At("HEAD"),
             cancellable = true
     )
-    public void removeRenderers1(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void removeRenderers1(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         if (!(ClientUtils.getCurrentScreen() instanceof LevelLoadingScreen)) {
             if (!this.minecraft.gui.hud.isHidden()) {
-                this.extractCameraOverlays(guiGraphics, deltaTracker);
+                this.extractCameraOverlays(guiGraphics);
                 guiGraphics.nextStratum();
             }
 
-            this.extractSleepOverlay(guiGraphics, deltaTracker);
+            this.extractSleepOverlay(guiGraphics);
             if (!this.minecraft.gui.hud.isHidden()) {
-                this.extractDemoOverlay(guiGraphics, deltaTracker);
-                this.extractTitle(guiGraphics, deltaTracker);
-                this.extractChat(guiGraphics, deltaTracker);
-                this.extractTabList(guiGraphics, deltaTracker);
+                this.extractDemoOverlay(guiGraphics);
+                this.extractTitle(guiGraphics);
+                this.extractChat(guiGraphics);
+                this.tabList.extractRenderState(guiGraphics);
                 this.extractSubtitleOverlay(guiGraphics, ClientUtils.getCurrentScreen() == null || ClientUtils.getCurrentScreen().isInGameUi());
 
                 guiGraphics.nextStratum();

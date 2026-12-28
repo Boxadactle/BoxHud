@@ -70,7 +70,7 @@ public class ScoreboardWidget implements VanillaWidget {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, int x, int y) {
-        renderPositioned(graphics, x, y, () -> ((GuiInvoker) ClientUtils.getClient().gui.hud).invokeRenderScoreboardSidebar(graphics, getDummyTracker()));
+        renderPositioned(graphics, x, y, () -> ((GuiInvoker) ClientUtils.getClient().gui.hud).invokeRenderScoreboardSidebar(graphics));
 
         Scoreboard scoreboard = ClientUtils.getClient().level.getScoreboard();
         Objective objective = null;

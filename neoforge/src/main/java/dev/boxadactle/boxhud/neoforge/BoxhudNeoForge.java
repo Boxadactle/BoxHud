@@ -22,8 +22,8 @@ public final class BoxhudNeoForge {
                 (minecraft, screen) -> new WidgetListScreen(screen)
         );
 
-        ModUtil.packExclusionFilter = (pack) -> pack.getPackSource().equals(PackSource.BUILT_IN) || pack.getId().startsWith("mod/") || pack.getId().equalsIgnoreCase("mod_resources");
-        ModUtil.hotbarRenderer = (gui, graphics, delta) -> ((GuiInvoker) gui.hud).invokeRenderHotbar(graphics, delta);
+//        ModUtil.packExclusionFilter = (pack) -> pack.getPackSource().equals(PackSource.BUILT_IN) || pack.getId().startsWith("mod/") || pack.getId().equalsIgnoreCase("mod_resources");
+//        ModUtil.hotbarRenderer = (gui, graphics, delta) -> ((GuiInvoker) gui.hud).invokeRenderHotbar(graphics, delta);
     }
 
     @EventBusSubscriber(modid = Boxhud.MOD_ID, value = Dist.CLIENT)

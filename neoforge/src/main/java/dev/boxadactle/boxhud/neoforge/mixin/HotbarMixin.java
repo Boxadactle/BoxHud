@@ -33,28 +33,28 @@ public abstract class HotbarMixin {
     protected abstract void extractAirLevel(GuiGraphicsExtractor graphics);
 
     @Shadow
-    protected abstract void extractExperienceLevel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+    protected abstract void extractExperienceLevel(GuiGraphicsExtractor graphics);
 
     @Shadow
-    protected abstract void maybeExtractSelectedItemName(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+    protected abstract void maybeExtractSelectedItemName(GuiGraphicsExtractor graphics);
 
     @Shadow
-    protected abstract void maybeExtractSpectatorTooltip(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+    protected abstract void maybeExtractSpectatorTooltip(GuiGraphicsExtractor graphics);
 
     @Inject(
             method = "extractHotbar",
             at = @At("HEAD")
     )
-    public void startTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void startTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(-guiGraphics.guiWidth() / 2.0F + 91.0F, -guiGraphics.guiHeight() + 60);
     }
 
     @Inject(
             method = "extractHotbar",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V")
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V")
     )
-    public void renderEverythingElse(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void renderEverythingElse(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         if (this.minecraft.gameMode.canHurtPlayer()) {
             extractHealthLevel(guiGraphics);
             extractArmorLevel(guiGraphics);
@@ -63,16 +63,16 @@ public abstract class HotbarMixin {
             extractAirLevel(guiGraphics);
         }
 
-        extractExperienceLevel(guiGraphics, deltaTracker);
-        maybeExtractSelectedItemName(guiGraphics, deltaTracker);
-        maybeExtractSpectatorTooltip(guiGraphics, deltaTracker);
+        extractExperienceLevel(guiGraphics);
+        maybeExtractSelectedItemName(guiGraphics);
+        maybeExtractSpectatorTooltip(guiGraphics);
     }
 
     @Inject(
             method = "extractHotbar",
             at = @At("RETURN")
     )
-    public void endTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void endTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         guiGraphics.pose().popMatrix();
     }
 }

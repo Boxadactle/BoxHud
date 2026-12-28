@@ -19,6 +19,7 @@ import dev.boxadactle.boxlib.layouts.component.LayoutContainerComponent;
 import dev.boxadactle.boxlib.layouts.layout.ColumnLayout;
 import dev.boxadactle.boxlib.layouts.layout.RowLayout;
 import dev.boxadactle.boxlib.util.ClientUtils;
+import dev.boxadactle.boxlib.util.MouseUtils;
 import dev.boxadactle.boxlib.util.RenderUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
@@ -199,7 +200,7 @@ public class KeystrokeWidget implements Widgets.System, HudWidget {
             if (toggle) return;
 
             boolean bl = key.getValue() != -1 && (isMouse ?
-                    ModUtil.isMouseDown(key.getValue()) :
+                    MouseUtils.isMouseDown(key.getValue()) :
                     InputConstants.isKeyDown(key.getValue()));
 
             int color;
